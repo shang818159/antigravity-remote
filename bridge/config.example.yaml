@@ -1,0 +1,66 @@
+# Antigravity Remote PC Bridge configuration template
+host_name: "My-Windows-PC"
+bind_host: "0.0.0.0"
+port: 8765
+data_dir: "./data"
+# Allow two-way remote control of Desktop Antigravity 2.0 windows (send/stop + live DB streaming)
+desktop_control_enabled: true
+
+# TLS settings (mandatory HTTPS/WSS; self-signed ECDSA P-256 cert auto-generated if paths omitted/missing)
+tls:
+  enabled: true
+  cert_path: "./data/bridge_cert.pem"
+  key_path: "./data/bridge_key.pem"
+  extra_san_ips: []
+  extra_san_dns: []
+
+# Advertised HTTPS endpoints in pairing QR (order = priority, e.g. Tailscale first, LAN second)
+# Leave empty to auto-detect local Tailscale / LAN IPv4 addresses.
+advertised_endpoints: []
+
+# Strict CORS: keep empty for native Android client (wildcard "*" is forbidden)
+cors_allowed_origins: []
+
+# Pairing security
+pairing:
+  ttl_seconds: 300
+  max_failed_attempts: 5
+  rate_limit_per_minute: 5
+
+# Approval settings (V1: scope="once" only; static read-only allowlist below)
+approval:
+  timeout_seconds: 300
+  readonly_tool_allowlist:
+    - "view_file"
+    - "read_file"
+    - "list_dir"
+    - "find_by_name"
+    - "grep_search"
+    - "view_file_outline"
+    - "view_code_item"
+    - "command_status"
+
+# Git diff & tool preview limits
+limits:
+  git_diff_max_bytes: 131072      # 128 KB default (hard max 256 KB)
+  tool_args_max_bytes: 4096       # 4 KB
+  tool_output_max_bytes: 16384    # 16 KB
+  ws_replay_limit: 200
+
+# SDK / Agent runtime settings
+sdk:
+  adapter: "agy_acp"              # "agy_acp" (local logged-in agy CLI), "sdk" (GEMINI_API_KEY), or "mock"
+  agy_bin: null                   # Optional explicit path to agy / agy.exe (auto-discovered if null)
+  default_model: "pro"
+  enable_sandbox: true
+  save_dir: "./data/sdk_sessions"
+  # Map friendly model aliases to Antigravity / Gemini model names
+  model_map:
+    pro: "gemini-4-neon-high"
+    flash: "gemini-4-carbon-medium"
+
+# Allowed workspaces whitelist (REQUIRED — Bridge refuses paths outside these roots)
+workspaces:
+  - id: "ws_example"
+    name: "Example Project"
+    root_path: "C:/path/to/your/project"

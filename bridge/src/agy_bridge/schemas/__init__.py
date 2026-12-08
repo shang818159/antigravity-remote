@@ -1,0 +1,1 @@
+"""Pydantic wire-protocol schemas."""

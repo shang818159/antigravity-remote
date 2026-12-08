@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Antigravity</string>
+    <string name="channel_keepalive_name">智能体运行保活</string>
+    <string name="channel_keepalive_desc">在 Antigravity 智能体运行或等待审批期间保持连接活跃</string>
+    <string name="channel_approval_name">工具执行审批</string>
+    <string name="channel_approval_desc">高优先级通知，用于批准或拒绝智能体工具调用</string>
+    <string name="channel_completion_name">任务完成提醒</string>
+    <string name="channel_completion_desc">当智能体任务完成或失败时发送提醒</string>
+</resources>
