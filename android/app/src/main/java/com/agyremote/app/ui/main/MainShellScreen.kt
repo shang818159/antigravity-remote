@@ -62,6 +62,7 @@ import com.agyremote.app.core.update.ReleaseInfo
 import com.agyremote.app.core.update.UpdateManager
 import com.agyremote.app.ui.components.AgyCanvasBackground
 import com.agyremote.app.ui.components.AgyStatusPill
+import com.agyremote.app.ui.components.BottomCanvasFadeScrim
 import com.agyremote.app.ui.dashboard.DashboardScreen
 import com.agyremote.app.ui.settings.SettingsScreen
 import com.agyremote.app.ui.theme.AgyAmber
@@ -128,6 +129,10 @@ fun MainShellScreen(
             }
 
             if (!isImeVisible) {
+                BottomCanvasFadeScrim(
+                    height = 112.dp,
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
                 FloatingBottomPillNav(
                     selectedTab = selectedTab,
                     hasSettingsBadge = hasUpdateBadge,
@@ -381,13 +386,13 @@ private fun FloatingBottomPillNav(
     Surface(
         modifier = modifier
             .shadow(
-                elevation = 14.dp,
+                elevation = 10.dp,
                 shape = CircleShape,
                 ambientColor = AgyShadowTint,
                 spotColor = AgyShadowTint
             ),
         shape = CircleShape,
-        color = Color.White.copy(alpha = 0.94f),
+        color = AgyCardBg,
         border = BorderStroke(1.dp, AgyBorderStrong)
     ) {
         Row(
@@ -399,11 +404,12 @@ private fun FloatingBottomPillNav(
                 val isSelected = tab == selectedTab
                 Column(
                     modifier = Modifier
-                        .widthIn(min = 82.dp)
+                        .widthIn(min = 84.dp)
+                        .heightIn(min = 48.dp)
                         .clip(CircleShape)
                         .background(if (isSelected) AgyPrimarySoft else Color.Transparent)
                         .clickable { onSelectTab(tab) }
-                        .padding(horizontal = 16.dp, vertical = 7.dp),
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -427,7 +433,8 @@ private fun FloatingBottomPillNav(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = tab.label,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
+                        lineHeight = 14.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                         color = if (isSelected) AgyPrimary else AgyTextPrimary
                     )

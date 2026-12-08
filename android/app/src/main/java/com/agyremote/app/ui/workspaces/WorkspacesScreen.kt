@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Difference
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -67,18 +66,17 @@ import com.agyremote.app.ui.components.connectionStateZh
 import com.agyremote.app.ui.components.formatRunStateZh
 import com.agyremote.app.ui.components.formatSourceZh
 import com.agyremote.app.ui.components.runStateColors
-import com.agyremote.app.ui.components.sourceBadgeColors
 import com.agyremote.app.ui.theme.AgyAmber
 import com.agyremote.app.ui.theme.AgyAmberBg
+import com.agyremote.app.ui.theme.AgyAmberText
 import com.agyremote.app.ui.theme.AgyBorder
 import com.agyremote.app.ui.theme.AgyCardBg
 import com.agyremote.app.ui.theme.AgyInnerCardBg
-import com.agyremote.app.ui.theme.AgyPillBg
 import com.agyremote.app.ui.theme.AgyPrimary
+import com.agyremote.app.ui.theme.AgyPrimaryDark
 import com.agyremote.app.ui.theme.AgyPrimarySoft
 import com.agyremote.app.ui.theme.AgyRose
 import com.agyremote.app.ui.theme.AgyRoseBg
-import com.agyremote.app.ui.theme.AgyShadowTint
 import com.agyremote.app.ui.theme.AgyTextPrimary
 import com.agyremote.app.ui.theme.AgyTextSecondary
 import com.agyremote.app.ui.theme.AgyTextTertiary
@@ -256,7 +254,7 @@ fun WorkspacesScreen(
                         start = 16.dp,
                         end = 16.dp,
                         top = 6.dp,
-                        bottom = 156.dp
+                        bottom = 176.dp
                     ),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -282,7 +280,7 @@ fun WorkspacesScreen(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(end = 18.dp, bottom = 86.dp),
+                    .padding(end = 16.dp, bottom = 92.dp),
                 icon = {
                     Icon(Icons.Rounded.Add, contentDescription = null)
                 },
@@ -316,16 +314,8 @@ private fun CircularIconAction(
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = Modifier
-            .size(38.dp)
-            .shadow(
-                elevation = 3.dp,
-                shape = CircleShape,
-                ambientColor = AgyShadowTint,
-                spotColor = AgyShadowTint
-            )
-            .clip(CircleShape)
-            .clickable(onClick = onClick),
+        onClick = onClick,
+        modifier = Modifier.size(40.dp),
         shape = CircleShape,
         color = AgyCardBg,
         border = BorderStroke(1.dp, AgyBorder)
@@ -356,9 +346,7 @@ private fun WorkspaceFilterPill(
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = Modifier
-            .clip(CircleShape)
-            .clickable(onClick = onClick),
+        onClick = onClick,
         shape = CircleShape,
         color = if (selected) AgyPrimary else AgyCardBg,
         border = BorderStroke(1.dp, if (selected) AgyPrimary else AgyBorder)
@@ -385,8 +373,15 @@ private fun SessionListCard(
     val needsApproval = session.pendingApprovals > 0 || session.runState == RunState.WAITING_APPROVAL
     val borderColor = if (needsApproval) AgyAmber.copy(alpha = 0.55f) else AgyBorder
     val (runBg, runFg) = runStateColors(session.runState)
-    val (srcBg, srcFg) = sourceBadgeColors(session.source)
     val isDesktop = session.source.equals(SessionSource.DESKTOP, ignoreCase = true)
+
+    val sourceLabel = when {
+        isDesktop && !session.readOnly -> "桌面端 · 双向"
+        isDesktop -> "桌面端 · 只读"
+        session.readOnly -> "${formatSourceZh(session.source)} · 只读"
+        else -> formatSourceZh(session.source)
+    }
+    val timeLabel = session.updatedAt.takeIf { it.length >= 16 }?.substring(5, 16)?.replace('T', ' ')
 
     AgyCard(
         modifier = Modifier
@@ -395,7 +390,7 @@ private fun SessionListCard(
         cornerRadius = 20.dp,
         borderColor = borderColor
     ) {
-        Column(modifier = Modifier.padding(horizontal = 15.dp, vertical = 14.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -411,97 +406,84 @@ private fun SessionListCard(
                 )
 
                 if (session.workspaceId.isNotBlank()) {
-                    Box(
-                        modifier = Modifier
-                            .size(30.dp)
-                            .clip(CircleShape)
-                            .clickable(onClick = onOpenDiff),
-                        contentAlignment = Alignment.Center
+                    Surface(
+                        onClick = onOpenDiff,
+                        shape = CircleShape,
+                        color = Color.Transparent,
+                        modifier = Modifier.size(34.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Difference,
-                            contentDescription = "查看 Git Diff",
-                            tint = AgyTextSecondary,
-                            modifier = Modifier.size(17.dp)
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.Difference,
+                                contentDescription = "查看 Git Diff",
+                                tint = AgyTextSecondary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
 
-                if (session.readOnly) {
-                    Spacer(modifier = Modifier.width(2.dp))
-                    Icon(
-                        imageVector = Icons.Outlined.Lock,
-                        contentDescription = "只读记录",
-                        tint = AgyTextTertiary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                } else if (!isDesktop) {
-                    Box(
-                        modifier = Modifier
-                            .size(30.dp)
-                            .clip(CircleShape)
-                            .clickable(onClick = onDelete),
-                        contentAlignment = Alignment.Center
+                if (!session.readOnly && !isDesktop) {
+                    Surface(
+                        onClick = onDelete,
+                        shape = CircleShape,
+                        color = Color.Transparent,
+                        modifier = Modifier.size(34.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.DeleteOutline,
-                            contentDescription = "删除会话",
-                            tint = AgyTextSecondary,
-                            modifier = Modifier.size(18.dp)
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.DeleteOutline,
+                                contentDescription = "删除会话",
+                                tint = AgyTextSecondary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(9.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
+            // Single clean status pill + source indicator + right-aligned timestamp (zero badge soup)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (isDesktop) {
-                    if (session.readOnly) {
-                        AgyStatusPill(
-                            text = "桌面端 · 只读",
-                            containerColor = AgyPillBg,
-                            contentColor = AgyTextSecondary
-                        )
-                    } else {
-                        AgyStatusPill(
-                            text = "桌面端 · 双向",
-                            containerColor = AgyPrimarySoft,
-                            contentColor = AgyPrimary
-                        )
-                    }
-                } else {
-                    AgyStatusPill(
-                        text = formatSourceZh(session.source),
-                        containerColor = srcBg,
-                        contentColor = srcFg
-                    )
-                }
-
-                AgyStatusPill(
-                    text = formatRunStateZh(session.runState),
-                    containerColor = runBg,
-                    contentColor = runFg,
-                    dotColor = runFg
-                )
-
-                if (!isDesktop && session.readOnly) {
-                    AgyStatusPill(
-                        text = "只读",
-                        containerColor = AgyPillBg,
-                        contentColor = AgyTextSecondary
-                    )
-                }
-
                 if (session.pendingApprovals > 0) {
                     AgyStatusPill(
                         text = "${session.pendingApprovals} 待审批",
                         containerColor = AgyAmberBg,
-                        contentColor = AgyAmber
+                        contentColor = AgyAmberText,
+                        dotColor = AgyAmber
+                    )
+                } else {
+                    AgyStatusPill(
+                        text = formatRunStateZh(session.runState),
+                        containerColor = runBg,
+                        contentColor = runFg,
+                        dotColor = runFg
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Text(
+                    text = sourceLabel,
+                    fontSize = 12.sp,
+                    fontWeight = if (isDesktop && !session.readOnly) FontWeight.SemiBold else FontWeight.Medium,
+                    color = if (isDesktop && !session.readOnly) AgyPrimaryDark else AgyTextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+
+                if (timeLabel != null) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = timeLabel,
+                        fontSize = 12.sp,
+                        color = AgyTextTertiary,
+                        maxLines = 1
                     )
                 }
             }
@@ -509,16 +491,13 @@ private fun SessionListCard(
             val metaParts = buildList {
                 workspaceName?.takeIf { it.isNotBlank() }?.let { add(it) }
                 session.model.takeIf { it.isNotBlank() }?.let { add(it) }
-                session.updatedAt.takeIf { it.length >= 16 }?.let {
-                    add(it.substring(5, 16).replace('T', ' '))
-                }
             }
             if (metaParts.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = metaParts.joinToString(" · "),
-                    fontSize = 11.sp,
-                    color = AgyTextTertiary,
+                    fontSize = 12.sp,
+                    color = AgyTextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

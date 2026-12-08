@@ -9,13 +9,16 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -90,24 +93,29 @@ import com.agyremote.app.data.dto.QuotaPoolDto
 import com.agyremote.app.ui.components.AgyCard
 import com.agyremote.app.ui.components.AgyStatusPill
 import com.agyremote.app.ui.components.AntigravityLogoBadge
+import com.agyremote.app.ui.components.BottomCanvasFadeScrim
 import com.agyremote.app.ui.components.formatCount
 import com.agyremote.app.ui.components.formatTokensZh
 import com.agyremote.app.ui.components.quotaStatusColors
 import com.agyremote.app.ui.theme.AgyAmber
 import com.agyremote.app.ui.theme.AgyAmberBg
+import com.agyremote.app.ui.theme.AgyAmberText
 import com.agyremote.app.ui.theme.AgyBorder
 import com.agyremote.app.ui.theme.AgyBorderStrong
 import com.agyremote.app.ui.theme.AgyCardBg
 import com.agyremote.app.ui.theme.AgyEmerald
 import com.agyremote.app.ui.theme.AgyEmeraldBg
+import com.agyremote.app.ui.theme.AgyEmeraldText
 import com.agyremote.app.ui.theme.AgyInnerCardBg
 import com.agyremote.app.ui.theme.AgyPillBg
 import com.agyremote.app.ui.theme.AgyPrimary
+import com.agyremote.app.ui.theme.AgyPrimaryDark
 import com.agyremote.app.ui.theme.AgyPrimaryDisabled
 import com.agyremote.app.ui.theme.AgyPrimarySoft
 import com.agyremote.app.ui.theme.AgyProgressTrack
 import com.agyremote.app.ui.theme.AgyRose
 import com.agyremote.app.ui.theme.AgyRoseBg
+import com.agyremote.app.ui.theme.AgyRoseText
 import com.agyremote.app.ui.theme.AgyShadowTint
 import com.agyremote.app.ui.theme.AgyTextPrimary
 import com.agyremote.app.ui.theme.AgyTextSecondary
@@ -143,8 +151,8 @@ fun DashboardScreen(
                 start = 16.dp,
                 end = 16.dp,
                 top = 8.dp,
-                // Generous bottom clearance for floating quick-launch composer + floating pill nav + gesture bar
-                bottom = 228.dp
+                // Generous bottom clearance so scrolled KPI cards clear cleanly above floating composer + nav pill
+                bottom = 264.dp
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -261,6 +269,12 @@ fun DashboardScreen(
             }
         }
 
+        // Smooth bottom canvas fade scrim prevents scrolled KPI cards from bleeding behind composer or nav pill
+        BottomCanvasFadeScrim(
+            height = if (isImeVisible) 144.dp else 248.dp,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+
         // Floating Quick-Launch Composer anchored neatly above the floating bottom pill nav (or IME)
         Box(
             modifier = Modifier
@@ -270,7 +284,7 @@ fun DashboardScreen(
                 .padding(
                     start = 14.dp,
                     end = 14.dp,
-                    bottom = if (isImeVisible) 10.dp else 82.dp
+                    bottom = if (isImeVisible) 10.dp else 88.dp
                 )
         ) {
             QuickLaunchComposer(
@@ -349,19 +363,13 @@ private fun DashboardTopBar(
         }
 
         Surface(
-            modifier = Modifier
-                .shadow(
-                    elevation = 4.dp,
-                    shape = CircleShape,
-                    ambientColor = AgyShadowTint,
-                    spotColor = AgyShadowTint
-                ),
+            onClick = onRefresh,
             shape = CircleShape,
-            color = Color.White.copy(alpha = 0.96f),
+            color = AgyCardBg,
             border = BorderStroke(1.dp, AgyBorder)
         ) {
             Row(
-                modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 7.dp, bottom = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -379,12 +387,9 @@ private fun DashboardTopBar(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.widthIn(max = 148.dp)
                 )
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Box(
-                    modifier = Modifier
-                        .size(26.dp)
-                        .clip(CircleShape)
-                        .clickable(onClick = onRefresh),
+                    modifier = Modifier.size(22.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     if (isLoading) {
@@ -424,9 +429,9 @@ private fun DesktopStatusCard(
     }
 
     val (pillText, pillBg, pillFg, pillDot) = when {
-        pendingApprovals > 0 -> Quad("$pendingApprovals 待审批", AgyAmberBg, AgyAmber, AgyAmber)
-        activeRuns > 0 -> Quad("$activeRuns 进行中", AgyEmeraldBg, AgyEmerald, AgyEmerald)
-        else -> Quad("空闲", AgyEmeraldBg, AgyEmerald, AgyEmerald)
+        pendingApprovals > 0 -> Quad("$pendingApprovals 待审批", AgyAmberBg, AgyAmberText, AgyAmber)
+        activeRuns > 0 -> Quad("$activeRuns 进行中", AgyEmeraldBg, AgyEmeraldText, AgyEmerald)
+        else -> Quad("空闲", AgyEmeraldBg, AgyEmeraldText, AgyEmerald)
     }
 
     AgyCard(
@@ -436,20 +441,20 @@ private fun DesktopStatusCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 13.dp),
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .background(AgyPrimarySoft, RoundedCornerShape(13.dp)),
+                    .background(AgyPrimarySoft, RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Rounded.LaptopMac,
                     contentDescription = null,
                     tint = AgyPrimary,
-                    modifier = Modifier.size(23.dp)
+                    modifier = Modifier.size(22.dp)
                 )
             }
 
@@ -482,15 +487,30 @@ private fun DesktopStatusCard(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            AgyStatusPill(
-                text = pillText,
-                containerColor = pillBg,
-                contentColor = pillFg,
-                dotColor = pillDot,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .clickable(onClick = onStatusPillClick)
-            )
+            Surface(
+                onClick = onStatusPillClick,
+                shape = CircleShape,
+                color = pillBg
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .background(pillDot, CircleShape)
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text(
+                        text = pillText,
+                        color = pillFg,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                }
+            }
         }
     }
 }
@@ -501,14 +521,7 @@ private fun DashboardSegmentedBar(
     onSelect: (DashboardSubTab) -> Unit
 ) {
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(
-                elevation = 2.dp,
-                shape = CircleShape,
-                ambientColor = AgyShadowTint,
-                spotColor = AgyShadowTint
-            ),
+        modifier = Modifier.fillMaxWidth(),
         shape = CircleShape,
         color = AgyCardBg,
         border = BorderStroke(1.dp, AgyBorder)
@@ -528,6 +541,7 @@ private fun DashboardSegmentedBar(
                 Box(
                     modifier = Modifier
                         .weight(1f)
+                        .heightIn(min = 40.dp)
                         .clip(CircleShape)
                         .background(if (isSelected) AgyPrimary else Color.Transparent)
                         .clickable { onSelect(tab) }
@@ -601,9 +615,7 @@ private fun CompactFilterRow(
         // Workspace selector dropdown pill
         Box {
             Surface(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .clickable { onToggleWorkspaceMenu(true) },
+                onClick = { onToggleWorkspaceMenu(true) },
                 shape = CircleShape,
                 color = if (selectedWorkspaceId != null) AgyPrimarySoft else AgyCardBg,
                 border = BorderStroke(
@@ -618,7 +630,7 @@ private fun CompactFilterRow(
                     Icon(
                         imageVector = Icons.Outlined.Folder,
                         contentDescription = null,
-                        tint = if (selectedWorkspaceId != null) AgyPrimary else AgyTextPrimary,
+                        tint = if (selectedWorkspaceId != null) AgyPrimaryDark else AgyTextPrimary,
                         modifier = Modifier.size(15.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
@@ -626,7 +638,7 @@ private fun CompactFilterRow(
                         text = selectedWsName,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = if (selectedWorkspaceId != null) AgyPrimary else AgyTextPrimary,
+                        color = if (selectedWorkspaceId != null) AgyPrimaryDark else AgyTextPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.widthIn(max = 110.dp)
@@ -635,7 +647,7 @@ private fun CompactFilterRow(
                     Icon(
                         imageVector = Icons.Rounded.KeyboardArrowDown,
                         contentDescription = null,
-                        tint = if (selectedWorkspaceId != null) AgyPrimary else AgyTextSecondary,
+                        tint = if (selectedWorkspaceId != null) AgyPrimaryDark else AgyTextSecondary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -674,9 +686,7 @@ private fun CompactFilterRow(
 
         // Include archived toggle pill
         Surface(
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(onClick = onToggleArchived),
+            onClick = onToggleArchived,
             shape = CircleShape,
             color = if (includeArchived) AgyPrimarySoft else AgyCardBg,
             border = BorderStroke(
@@ -691,7 +701,7 @@ private fun CompactFilterRow(
                 Icon(
                     imageVector = Icons.Outlined.Archive,
                     contentDescription = null,
-                    tint = if (includeArchived) AgyPrimary else AgyTextSecondary,
+                    tint = if (includeArchived) AgyPrimaryDark else AgyTextSecondary,
                     modifier = Modifier.size(15.dp)
                 )
                 Spacer(modifier = Modifier.width(5.dp))
@@ -699,7 +709,7 @@ private fun CompactFilterRow(
                     text = "含归档",
                     fontSize = 12.sp,
                     fontWeight = if (includeArchived) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (includeArchived) AgyPrimary else AgyTextSecondary
+                    color = if (includeArchived) AgyPrimaryDark else AgyTextSecondary
                 )
             }
         }
@@ -713,11 +723,14 @@ private fun QuotaPoolsCard(
 ) {
     AgyCard(
         modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 22.dp
+        cornerRadius = 20.dp
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        // Outer 20dp radius with 10dp padding -> exact 10dp concentric inner card radius
+        Column(modifier = Modifier.padding(10.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 6.dp, end = 2.dp, top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -734,35 +747,38 @@ private fun QuotaPoolsCard(
                     color = AgyTextPrimary,
                     modifier = Modifier.weight(1f)
                 )
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable(onClick = onViewDetails)
-                        .padding(horizontal = 4.dp, vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Surface(
+                    onClick = onViewDetails,
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color.Transparent
                 ) {
-                    Text(
-                        text = "查看详情",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = AgyPrimary
-                    )
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = null,
-                        tint = AgyPrimary,
-                        modifier = Modifier.size(17.dp)
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "查看详情",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = AgyPrimary
+                        )
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = null,
+                            tint = AgyPrimary,
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             if (pools.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(AgyInnerCardBg, RoundedCornerShape(14.dp))
+                        .background(AgyInnerCardBg, RoundedCornerShape(10.dp))
                         .padding(vertical = 18.dp, horizontal = 14.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -776,7 +792,7 @@ private fun QuotaPoolsCard(
                 val displayPools = pools.take(2)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     displayPools.forEach { pool ->
                         QuotaPoolInnerCard(
@@ -796,15 +812,15 @@ private fun QuotaPoolsCard(
 @Composable
 private fun QuotaPoolInnerCard(
     pool: QuotaPoolDto,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    resetHint: String? = null
 ) {
     val minPct = minOf(pool.fiveHourPct, pool.weeklyPct)
     val (badgeBg, badgeFg) = quotaStatusColors(pool.statusLabel, minPct)
 
     Column(
         modifier = modifier
-            .background(AgyInnerCardBg, RoundedCornerShape(14.dp))
-            .border(1.dp, AgyBorder.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+            .background(AgyInnerCardBg, RoundedCornerShape(10.dp))
             .padding(horizontal = 12.dp, vertical = 11.dp)
     ) {
         Row(
@@ -828,7 +844,7 @@ private fun QuotaPoolInnerCard(
             ) {
                 Text(
                     text = pool.statusLabel.ifBlank { "充裕" },
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = badgeFg,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -853,6 +869,15 @@ private fun QuotaPoolInnerCard(
                 modifier = Modifier.weight(1f)
             )
         }
+
+        if (!resetHint.isNullOrBlank()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = resetHint,
+                fontSize = 12.sp,
+                color = AgyTextSecondary
+            )
+        }
     }
 }
 
@@ -871,14 +896,14 @@ private fun MiniQuotaBar(
         ) {
             Text(
                 text = label,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 color = AgyTextSecondary
             )
             Text(
                 text = "$clamped%",
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = AgyPrimary
+                color = AgyPrimaryDark
             )
         }
         Spacer(modifier = Modifier.height(5.dp))
@@ -918,7 +943,7 @@ private fun ActivityHeatmapCard(
 
     AgyCard(
         modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 22.dp
+        cornerRadius = 20.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -943,7 +968,7 @@ private fun ActivityHeatmapCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    Text(text = "少", fontSize = 11.sp, color = AgyTextTertiary)
+                    Text(text = "少", fontSize = 12.sp, color = AgyTextSecondary)
                     legendColors.forEach { c ->
                         Box(
                             modifier = Modifier
@@ -951,7 +976,7 @@ private fun ActivityHeatmapCard(
                                 .background(c, RoundedCornerShape(2.5.dp))
                         )
                     }
-                    Text(text = "多", fontSize = 11.sp, color = AgyTextTertiary)
+                    Text(text = "多", fontSize = 12.sp, color = AgyTextSecondary)
                 }
             }
 
@@ -1046,42 +1071,54 @@ private fun KpiStatsGrid(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             KpiCard(
                 icon = Icons.Outlined.Forum,
                 label = "会话数",
                 value = formatCount(sessionCount),
-                subLabel = "已同步全部会话",
-                modifier = Modifier.weight(1f)
+                subLabel = null,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
             )
             KpiCard(
                 icon = Icons.Rounded.Sync,
                 label = "模型调用",
                 value = formatCount(modelCalls),
-                subLabel = "统计周期内调用",
-                modifier = Modifier.weight(1f)
+                subLabel = null,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
             )
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             KpiCard(
                 icon = Icons.Rounded.AutoAwesome,
                 label = "累计 Token",
                 value = formatTokensZh(totalTokens),
-                subLabel = if (cacheHitPct > 0) "缓存命中 $cacheHitPct%" else "输入与输出总计",
-                modifier = Modifier.weight(1f)
+                subLabel = if (cacheHitPct > 0) "缓存命中 $cacheHitPct%" else null,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
             )
             KpiCard(
                 icon = Icons.Rounded.CalendarToday,
                 label = "活跃天数",
                 value = "$activeDays 天",
-                subLabel = "持续编码记录",
-                modifier = Modifier.weight(1f)
+                subLabel = null,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
             )
         }
     }
@@ -1092,14 +1129,14 @@ private fun KpiCard(
     icon: ImageVector,
     label: String,
     value: String,
-    subLabel: String,
+    subLabel: String?,
     modifier: Modifier = Modifier
 ) {
     AgyCard(
         modifier = modifier,
         cornerRadius = 20.dp
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = icon,
@@ -1118,20 +1155,23 @@ private fun KpiCard(
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = value,
-                fontSize = 26.sp,
+                fontSize = 24.sp,
+                lineHeight = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = AgyTextPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = subLabel,
-                fontSize = 11.sp,
-                color = AgyTextTertiary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (!subLabel.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = subLabel,
+                    fontSize = 12.sp,
+                    color = AgyTextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
@@ -1166,29 +1206,36 @@ private fun ModelsSubTabContent(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         grouped.forEach { (poolName, poolModels) ->
-            AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
-                Column(modifier = Modifier.padding(16.dp)) {
+            AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
+                Column(modifier = Modifier.padding(10.dp)) {
                     Text(
                         text = poolName,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = AgyTextPrimary
+                        color = AgyTextPrimary,
+                        modifier = Modifier.padding(start = 6.dp, top = 4.dp, bottom = 8.dp)
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
                     poolModels.forEachIndexed { idx, model ->
                         val isSelected = model.id == selectedModelId
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .heightIn(min = 52.dp)
+                                .clip(RoundedCornerShape(10.dp))
                                 .background(if (isSelected) AgyPrimarySoft else AgyInnerCardBg)
-                                .border(
-                                    1.dp,
-                                    if (isSelected) AgyPrimary.copy(alpha = 0.45f) else AgyBorder,
-                                    RoundedCornerShape(14.dp)
+                                .then(
+                                    if (isSelected) {
+                                        Modifier.border(
+                                            1.dp,
+                                            AgyPrimary.copy(alpha = 0.45f),
+                                            RoundedCornerShape(10.dp)
+                                        )
+                                    } else {
+                                        Modifier
+                                    }
                                 )
                                 .clickable(enabled = model.available) { onSelectModel(model.id) }
-                                .padding(horizontal = 13.dp, vertical = 12.dp),
+                                .padding(horizontal = 13.dp, vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
@@ -1207,9 +1254,9 @@ private fun ModelsSubTabContent(
                                         ) {
                                             Text(
                                                 text = model.tier,
-                                                fontSize = 11.sp,
+                                                fontSize = 12.sp,
                                                 fontWeight = FontWeight.SemiBold,
-                                                color = if (isSelected) AgyPrimary else AgyTextSecondary,
+                                                color = if (isSelected) AgyPrimaryDark else AgyTextSecondary,
                                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                                             )
                                         }
@@ -1218,7 +1265,7 @@ private fun ModelsSubTabContent(
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = model.id,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     color = AgyTextSecondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -1244,7 +1291,7 @@ private fun ModelsSubTabContent(
                                 Text(
                                     text = "设为默认",
                                     fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = AgyPrimary
                                 )
                             }
@@ -1266,38 +1313,27 @@ private fun QuotaSubTabContent(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (pools.isNotEmpty()) {
-            AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
+                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "配额池概览",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = AgyTextPrimary
+                        color = AgyTextPrimary,
+                        modifier = Modifier.padding(start = 6.dp, top = 4.dp, bottom = 2.dp)
                     )
                     pools.forEach { pool ->
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(AgyInnerCardBg, RoundedCornerShape(14.dp))
-                                .padding(12.dp)
-                        ) {
-                            QuotaPoolInnerCard(pool = pool, modifier = Modifier.fillMaxWidth())
-                            if (pool.resetHint.isNotBlank()) {
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = pool.resetHint,
-                                    fontSize = 11.sp,
-                                    color = AgyTextSecondary,
-                                    modifier = Modifier.padding(horizontal = 4.dp)
-                                )
-                            }
-                        }
+                        QuotaPoolInnerCard(
+                            pool = pool,
+                            resetHint = pool.resetHint.takeIf { it.isNotBlank() },
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }
         }
 
-        AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
+        AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = "模型配额明细",
@@ -1321,6 +1357,11 @@ private fun QuotaSubTabContent(
                             clamped >= 20 -> AgyAmber
                             else -> AgyRose
                         }
+                        val pctTextColor = when {
+                            clamped >= 50 -> AgyPrimaryDark
+                            clamped >= 20 -> AgyAmberText
+                            else -> AgyRoseText
+                        }
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -1337,7 +1378,7 @@ private fun QuotaSubTabContent(
                                     text = "$clamped%",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = barColor
+                                    color = pctTextColor
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))
@@ -1363,13 +1404,13 @@ private fun QuotaSubTabContent(
                             ) {
                                 Text(
                                     text = poolDisplayName(detail.pool),
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     color = AgyTextTertiary
                                 )
                                 if (detail.resetAt.isNotBlank()) {
                                     Text(
-                                        text = "重置时间：${detail.resetAt.take(19).replace('T', ' ')}",
-                                        fontSize = 11.sp,
+                                        text = "重置：${detail.resetAt.take(19).replace('T', ' ')}",
+                                        fontSize = 12.sp,
                                         color = AgyTextSecondary
                                     )
                                 }
@@ -1402,19 +1443,19 @@ private fun QuickLaunchComposer(
     onSend: () -> Unit
 ) {
     val canSend = promptInput.isNotBlank() && !isLaunching
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(22.dp)
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .shadow(
-                elevation = 12.dp,
+                elevation = 10.dp,
                 shape = shape,
                 ambientColor = AgyShadowTint,
                 spotColor = AgyShadowTint
             ),
         shape = shape,
-        color = Color.White.copy(alpha = 0.96f),
+        color = AgyCardBg,
         border = BorderStroke(1.dp, AgyBorderStrong)
     ) {
         Column(
@@ -1453,27 +1494,28 @@ private fun QuickLaunchComposer(
                     )
                 }
 
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(if (canSend) AgyPrimary else AgyPrimaryDisabled)
-                        .clickable(enabled = canSend, onClick = onSend),
-                    contentAlignment = Alignment.Center
+                Surface(
+                    onClick = onSend,
+                    enabled = canSend,
+                    shape = CircleShape,
+                    color = if (canSend) AgyPrimary else AgyPrimaryDisabled,
+                    modifier = Modifier.size(38.dp)
                 ) {
-                    if (isLaunching) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
-                            strokeWidth = 2.dp,
-                            color = Color.White
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.ArrowUpward,
-                            contentDescription = "开启新对话",
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp)
-                        )
+                    Box(contentAlignment = Alignment.Center) {
+                        if (isLaunching) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = Color.White
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.ArrowUpward,
+                                contentDescription = "开启新对话",
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -1489,14 +1531,12 @@ private fun QuickLaunchComposer(
             ) {
                 // 指令 pill
                 Surface(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .clickable(onClick = onOpenCommands),
+                    onClick = onOpenCommands,
                     shape = CircleShape,
                     color = AgyPillBg
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -1517,14 +1557,12 @@ private fun QuickLaunchComposer(
 
                 // Model selector pill
                 Surface(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .clickable(onClick = onOpenModelPicker),
+                    onClick = onOpenModelPicker,
                     shape = CircleShape,
                     color = AgyPillBg
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -1548,7 +1586,7 @@ private fun QuickLaunchComposer(
                                 text = " · $selectedModelTier",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = AgyPrimary
+                                color = AgyPrimaryDark
                             )
                         }
                         Spacer(modifier = Modifier.width(2.dp))
@@ -1563,8 +1601,8 @@ private fun QuickLaunchComposer(
 
                 // Cache / online badge pill
                 val (badgeText, badgeBg, badgeFg) = when {
-                    cacheHitPct > 0 -> Triple("缓存 $cacheHitPct%", AgyEmeraldBg, AgyEmerald)
-                    isOnline -> Triple("直连在线", AgyEmeraldBg, AgyEmerald)
+                    cacheHitPct > 0 -> Triple("缓存 $cacheHitPct%", AgyEmeraldBg, AgyEmeraldText)
+                    isOnline -> Triple("直连在线", AgyEmeraldBg, AgyEmeraldText)
                     else -> Triple("离线", AgyPillBg, AgyTextSecondary)
                 }
                 Surface(
@@ -1572,7 +1610,7 @@ private fun QuickLaunchComposer(
                     color = badgeBg
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -1584,7 +1622,7 @@ private fun QuickLaunchComposer(
                         Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             text = badgeText,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = badgeFg
                         )
@@ -1655,15 +1693,15 @@ private fun ModelPickerSheetContent(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = model.tier,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = AgyPrimary
+                                color = AgyPrimaryDark
                             )
                         }
                     }
                     Text(
                         text = "${poolDisplayName(model.pool)} · ${model.id}",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = AgyTextSecondary
                     )
                 }

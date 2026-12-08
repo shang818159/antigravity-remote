@@ -125,13 +125,16 @@ import com.agyremote.app.ui.components.formatSourceZh
 import com.agyremote.app.ui.theme.AgyAmber
 import com.agyremote.app.ui.theme.AgyAmberBg
 import com.agyremote.app.ui.theme.AgyBorder
+import com.agyremote.app.ui.theme.AgyBorderStrong
 import com.agyremote.app.ui.theme.AgyCanvas
 import com.agyremote.app.ui.theme.AgyCardBg
 import com.agyremote.app.ui.theme.AgyEmerald
 import com.agyremote.app.ui.theme.AgyEmeraldBg
+import com.agyremote.app.ui.theme.AgyEmeraldText
 import com.agyremote.app.ui.theme.AgyInnerCardBg
 import com.agyremote.app.ui.theme.AgyPillBg
 import com.agyremote.app.ui.theme.AgyPrimary
+import com.agyremote.app.ui.theme.AgyPrimaryDark
 import com.agyremote.app.ui.theme.AgyPrimaryDisabled
 import com.agyremote.app.ui.theme.AgyPrimarySoft
 import com.agyremote.app.ui.theme.AgyRose
@@ -409,10 +412,11 @@ fun ChatScreen(
                         }
                     },
                     actions = {
-                        // Quick "Aa" reading font size switcher
+                        // Quick "Aa" reading font size switcher (48dp M3 touch target via clickable Surface)
                         Box {
                             val isCustomScale = state.readerFontScale != ReaderFontScale.STANDARD
                             Surface(
+                                onClick = { showFontMenu = true },
                                 shape = CircleShape,
                                 color = if (isCustomScale) AgyPrimarySoft else AgyPillBg,
                                 border = BorderStroke(
@@ -421,16 +425,14 @@ fun ChatScreen(
                                 ),
                                 modifier = Modifier
                                     .padding(end = 4.dp)
-                                    .clip(CircleShape)
                                     .semantics { contentDescription = "调整阅读字号" }
-                                    .clickable { showFontMenu = true }
                             ) {
                                 Text(
                                     text = "Aa",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isCustomScale) AgyPrimary else AgyTextPrimary,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                    color = if (isCustomScale) AgyPrimaryDark else AgyTextPrimary,
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
                                 )
                             }
 
@@ -502,8 +504,7 @@ fun ChatScreen(
         bottomBar = {
             // Preserves V1 navigationBars.union(ime) inset fix so gesture bar & keyboard never overlap.
             Surface(
-                color = AgyCardBg,
-                shadowElevation = 6.dp
+                color = AgyCardBg
             ) {
                 Column(
                     modifier = Modifier
@@ -563,37 +564,38 @@ fun ChatScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             if (state.isBusy) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(42.dp)
-                                        .clip(CircleShape)
-                                        .background(AgyRose)
-                                        .clickable(onClick = viewModel::cancelRun),
-                                    contentAlignment = Alignment.Center
+                                Surface(
+                                    onClick = viewModel::cancelRun,
+                                    shape = CircleShape,
+                                    color = AgyRose,
+                                    modifier = Modifier.size(42.dp)
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Stop,
-                                        contentDescription = "停止运行",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(20.dp)
-                                    )
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Stop,
+                                            contentDescription = "停止运行",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
                                 }
                             } else {
                                 val canSend = state.promptInput.isNotBlank()
-                                Box(
-                                    modifier = Modifier
-                                        .size(42.dp)
-                                        .clip(CircleShape)
-                                        .background(if (canSend) AgyPrimary else AgyPrimaryDisabled)
-                                        .clickable(enabled = canSend, onClick = viewModel::sendPrompt),
-                                    contentAlignment = Alignment.Center
+                                Surface(
+                                    onClick = viewModel::sendPrompt,
+                                    enabled = canSend,
+                                    shape = CircleShape,
+                                    color = if (canSend) AgyPrimary else AgyPrimaryDisabled,
+                                    modifier = Modifier.size(42.dp)
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.ArrowUpward,
-                                        contentDescription = "发送指令",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(21.dp)
-                                    )
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.ArrowUpward,
+                                            contentDescription = "发送指令",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(21.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -717,41 +719,39 @@ fun ChatScreen(
                         }
                     }
 
-                    // Floating "↓ 回到底部" pill shown whenever scrolled up away from bottom
+                    // Floating "↓ 回到底部" pill anchored cleanly to BottomEnd so it never occludes center prose/code
                     androidx.compose.animation.AnimatedVisibility(
                         visible = !isNearBottom && state.items.isNotEmpty(),
                         enter = fadeIn() + slideInVertically { it / 2 },
                         exit = fadeOut() + slideOutVertically { it / 2 },
                         modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 12.dp)
+                            .align(Alignment.BottomEnd)
+                            .padding(end = 16.dp, bottom = 14.dp)
                     ) {
                         Surface(
-                            shape = CircleShape,
-                            color = AgyCardBg,
-                            border = BorderStroke(1.dp, AgyBorder),
-                            modifier = Modifier
-                                .shadow(
-                                    elevation = 8.dp,
-                                    shape = CircleShape,
-                                    ambientColor = AgyShadowTint,
-                                    spotColor = AgyShadowTint
-                                )
-                                .clip(CircleShape)
-                                .clickable {
-                                    stickToBottom = true
-                                    coroutineScope.launch {
-                                        isProgrammaticScroll = true
-                                        try {
-                                            listState.animateScrollToItem(bottomAnchorIndex)
-                                        } finally {
-                                            isProgrammaticScroll = false
-                                        }
+                            onClick = {
+                                stickToBottom = true
+                                coroutineScope.launch {
+                                    isProgrammaticScroll = true
+                                    try {
+                                        listState.animateScrollToItem(bottomAnchorIndex)
+                                    } finally {
+                                        isProgrammaticScroll = false
                                     }
                                 }
+                            },
+                            shape = CircleShape,
+                            color = AgyCardBg,
+                            border = BorderStroke(1.dp, AgyBorderStrong),
+                            modifier = Modifier.shadow(
+                                elevation = 6.dp,
+                                shape = CircleShape,
+                                ambientColor = AgyShadowTint,
+                                spotColor = AgyShadowTint
+                            )
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
@@ -765,7 +765,7 @@ fun ChatScreen(
                                     text = "回到底部",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = AgyPrimary
+                                    color = AgyPrimaryDark
                                 )
                             }
                         }
@@ -885,8 +885,8 @@ private fun AssistantTextBlock(
 
     AgyCard(
         modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 20.dp,
-        elevation = 1.dp,
+        cornerRadius = 18.dp,
+        elevation = 0.dp,
         containerColor = AgyCardBg,
         borderColor = AgyBorder
     ) {
@@ -906,7 +906,7 @@ private fun AssistantTextBlock(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = if (item.isStreaming) "Antigravity · 生成中" else "Antigravity",
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = AgyTextSecondary
                         )
@@ -914,31 +914,29 @@ private fun AssistantTextBlock(
 
                     if (item.content.isNotBlank()) {
                         Surface(
+                            onClick = {
+                                onCopy(item.content)
+                                copied = true
+                            },
                             shape = CircleShape,
-                            color = if (copied) AgyEmeraldBg else AgyPillBg,
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .clickable {
-                                    onCopy(item.content)
-                                    copied = true
-                                }
+                            color = if (copied) AgyEmeraldBg else AgyPillBg
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
                                     imageVector = if (copied) Icons.Rounded.Check else Icons.Outlined.ContentCopy,
                                     contentDescription = "复制回复",
-                                    tint = if (copied) AgyEmerald else AgyTextSecondary,
-                                    modifier = Modifier.size(13.dp)
+                                    tint = if (copied) AgyEmeraldText else AgyTextSecondary,
+                                    modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = if (copied) "已复制" else "复制",
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = if (copied) AgyEmerald else AgyTextSecondary
+                                    color = if (copied) AgyEmeraldText else AgyTextSecondary
                                 )
                             }
                         }
@@ -982,8 +980,9 @@ private fun CollapsibleThoughtCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .defaultMinSize(minHeight = 40.dp)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .defaultMinSize(minHeight = 48.dp)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.Center
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -1009,16 +1008,9 @@ private fun CollapsibleThoughtCard(
                     AgyStatusPill(
                         text = "运行中",
                         containerColor = AgyPrimarySoft,
-                        contentColor = AgyPrimary
+                        contentColor = AgyPrimaryDark
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                } else {
-                    AgyStatusPill(
-                        text = "完成",
-                        containerColor = AgyPillBg,
-                        contentColor = AgyTextSecondary
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
                 }
                 Icon(
                     imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
@@ -1074,8 +1066,9 @@ private fun CollapsibleToolCallCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .defaultMinSize(minHeight = 40.dp)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .defaultMinSize(minHeight = 48.dp)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.Center
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -1165,31 +1158,29 @@ private fun ToolPayloadBox(
         ) {
             Text(
                 text = label,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 color = AgyTextSecondary
             )
             Surface(
+                onClick = onCopy,
                 shape = CircleShape,
-                color = AgyPillBg,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .clickable(onClick = onCopy)
+                color = AgyPillBg
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.ContentCopy,
                         contentDescription = "复制",
                         tint = AgyTextSecondary,
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(13.dp)
                     )
-                    Spacer(modifier = Modifier.width(3.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = "复制",
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = AgyTextSecondary
                     )

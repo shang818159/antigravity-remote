@@ -131,7 +131,7 @@ fun PairingScreen(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "强制使用 HTTPS/WSS 与 TLS 证书指纹固定。请扫描 PC 端 agy-bridge 输出的二维码，或在下方粘贴配对 JSON。",
+                        text = "强制 HTTPS/WSS 与证书指纹固定。扫描 PC 端二维码或粘贴配对 JSON 即可连接。",
                         fontSize = 13.sp,
                         lineHeight = 19.sp,
                         color = AgyTextSecondary
@@ -174,7 +174,7 @@ fun PairingScreen(
             }
 
             // Form card
-            AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
+            AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)

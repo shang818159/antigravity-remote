@@ -217,7 +217,7 @@ private fun GitFileStatusRow(
 ) {
     AgyCard(
         cornerRadius = 16.dp,
-        elevation = 2.dp,
+        elevation = 0.dp,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -225,12 +225,12 @@ private fun GitFileStatusRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 13.dp),
+                .padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
                 color = AgyPrimarySoft,
-                shape = RoundedCornerShape(7.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
                     text = file.status.take(1).uppercase(),
@@ -253,7 +253,7 @@ private fun GitFileStatusRow(
             if (file.isBinary) {
                 Text(
                     text = "二进制",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     color = AgyTextSecondary
                 )

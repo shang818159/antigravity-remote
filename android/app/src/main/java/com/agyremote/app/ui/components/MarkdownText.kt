@@ -1159,7 +1159,7 @@ private fun FencedCodeBlockView(
     }
 
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = CodeSurfaceBg,
         border = BorderStroke(1.dp, CodeSurfaceBorder),
         modifier = Modifier.fillMaxWidth()
@@ -1171,7 +1171,7 @@ private fun FencedCodeBlockView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(CodeHeaderBg)
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -1179,7 +1179,7 @@ private fun FencedCodeBlockView(
                         Text(
                             text = block.language.ifBlank { "code" },
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = CodeTextMuted
                         )
@@ -1187,36 +1187,38 @@ private fun FencedCodeBlockView(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "生成中…",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 color = AgyPrimary
                             )
                         }
                     }
 
-                    Row(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(Color(0xFF283247))
-                            .clickable {
-                                onCopy()
-                                copied = true
-                            }
-                            .padding(horizontal = 9.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Surface(
+                        onClick = {
+                            onCopy()
+                            copied = true
+                        },
+                        shape = CircleShape,
+                        color = Color(0xFF283247)
                     ) {
-                        Icon(
-                            imageVector = if (copied) Icons.Rounded.Check else Icons.Outlined.ContentCopy,
-                            contentDescription = "复制代码",
-                            tint = if (copied) CodeCopiedGreen else CodeTextPrimary,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = if (copied) "已复制" else "复制",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = if (copied) CodeCopiedGreen else CodeTextPrimary
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = if (copied) Icons.Rounded.Check else Icons.Outlined.ContentCopy,
+                                contentDescription = "复制代码",
+                                tint = if (copied) CodeCopiedGreen else CodeTextPrimary,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = if (copied) "已复制" else "复制",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (copied) CodeCopiedGreen else CodeTextPrimary
+                            )
+                        }
                     }
                 }
             }

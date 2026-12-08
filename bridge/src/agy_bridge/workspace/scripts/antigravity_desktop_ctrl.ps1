@@ -193,12 +193,19 @@ if ($mainProc) {
 }
 
 if ($hwnd -eq [IntPtr]::Zero) {
-  Out-JsonResult $false 'DESKTOP_NOT_RUNNING' '检测到 Antigravity 进程但未找到可交互的桌面主窗口，请确保桌面端窗口未关闭且运行在当前用户桌面。' @{
-    running       = $true
-    process_count = $procCount
-    locked        = $false
-    window_found  = $false
-    desktop_name  = $desktopName
+  $isIsolatedDesktop = (-not [string]::IsNullOrWhiteSpace($desktopName)) -and ($desktopName -ne 'Default')
+  $errText = if ($isIsolatedDesktop) {
+    "Bridge 当前运行在隔离桌面（$desktopName）中，无法操控主桌面上的 Antigravity 窗口；请关闭当前沙箱进程，双击 bridge\start-bridge.bat 在普通 Windows 桌面启动。"
+  } else {
+    '检测到 Antigravity 进程但未找到可交互的桌面主窗口，请确保桌面端窗口未关闭且运行在当前用户桌面。'
+  }
+  Out-JsonResult $false 'DESKTOP_NOT_RUNNING' $errText @{
+    running          = $true
+    process_count    = $procCount
+    locked           = $false
+    window_found     = $false
+    desktop_name     = $desktopName
+    isolated_desktop = $isIsolatedDesktop
   }
 }
 

@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,18 +39,22 @@ import com.agyremote.app.data.dto.RunState
 import com.agyremote.app.data.dto.SessionSource
 import com.agyremote.app.ui.theme.AgyAmber
 import com.agyremote.app.ui.theme.AgyAmberBg
+import com.agyremote.app.ui.theme.AgyAmberText
 import com.agyremote.app.ui.theme.AgyBorder
 import com.agyremote.app.ui.theme.AgyCanvas
 import com.agyremote.app.ui.theme.AgyCardBg
 import com.agyremote.app.ui.theme.AgyEmerald
 import com.agyremote.app.ui.theme.AgyEmeraldBg
+import com.agyremote.app.ui.theme.AgyEmeraldText
 import com.agyremote.app.ui.theme.AgyIndigo
 import com.agyremote.app.ui.theme.AgyIndigoBg
 import com.agyremote.app.ui.theme.AgyPillBg
 import com.agyremote.app.ui.theme.AgyPrimary
+import com.agyremote.app.ui.theme.AgyPrimaryDark
 import com.agyremote.app.ui.theme.AgyPrimarySoft
 import com.agyremote.app.ui.theme.AgyRose
 import com.agyremote.app.ui.theme.AgyRoseBg
+import com.agyremote.app.ui.theme.AgyRoseText
 import com.agyremote.app.ui.theme.AgyShadowTint
 import com.agyremote.app.ui.theme.AgyTextSecondary
 import com.agyremote.app.ui.theme.AgyTopWash
@@ -167,25 +173,57 @@ fun AntigravityLogoBadge(
 }
 
 /**
- * Pure white elevated rounded card with `#E6ECF5` hairline border.
+ * Smooth bottom canvas fade scrim placed behind floating chrome (nav capsule / quick composer)
+ * so scrolled cards fade cleanly into `#F3F6FB` instead of bleeding behind controls.
+ */
+@Composable
+fun BottomCanvasFadeScrim(
+    height: Dp,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height)
+            .background(
+                brush = Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0.0f to Color.Transparent,
+                        0.28f to AgyCanvas.copy(alpha = 0.86f),
+                        0.55f to AgyCanvas,
+                        1.0f to AgyCanvas
+                    )
+                )
+            )
+    )
+}
+
+/**
+ * Pure white flat rounded card with `#E6ECF5` 1dp hairline border.
+ * Elevation defaults to 0dp (declare elevation once — hairline border on `#F3F6FB` canvas).
  */
 @Composable
 fun AgyCard(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 20.dp,
-    elevation: Dp = 3.dp,
+    elevation: Dp = 0.dp,
     containerColor: Color = AgyCardBg,
     borderColor: Color = AgyBorder,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
-    Surface(
-        modifier = modifier.shadow(
+    val surfaceModifier = if (elevation > 0.dp) {
+        modifier.shadow(
             elevation = elevation,
             shape = shape,
             ambientColor = AgyShadowTint,
             spotColor = AgyShadowTint
-        ),
+        )
+    } else {
+        modifier
+    }
+    Surface(
+        modifier = surfaceModifier,
         shape = shape,
         color = containerColor,
         border = BorderStroke(1.dp, borderColor)
@@ -195,7 +233,7 @@ fun AgyCard(
 }
 
 /**
- * Compact status pill with optional leading indicator dot.
+ * Compact status pill with optional leading indicator dot (`>= 12sp` readable label).
  */
 @Composable
 fun AgyStatusPill(
@@ -211,7 +249,7 @@ fun AgyStatusPill(
         color = containerColor
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
@@ -226,7 +264,8 @@ fun AgyStatusPill(
             Text(
                 text = text,
                 color = contentColor,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1
             )
@@ -254,11 +293,11 @@ fun formatRunStateZh(runState: String): String = when (runState) {
 }
 
 fun runStateColors(runState: String): Pair<Color, Color> = when (runState) {
-    RunState.RUNNING -> AgyPrimarySoft to AgyPrimary
-    RunState.WAITING_APPROVAL -> AgyAmberBg to AgyAmber
-    RunState.FAILED -> AgyRoseBg to AgyRose
+    RunState.RUNNING -> AgyPrimarySoft to AgyPrimaryDark
+    RunState.WAITING_APPROVAL -> AgyAmberBg to AgyAmberText
+    RunState.FAILED -> AgyRoseBg to AgyRoseText
     RunState.CANCELLED -> AgyPillBg to AgyTextSecondary
-    else -> AgyEmeraldBg to AgyEmerald
+    else -> AgyEmeraldBg to AgyEmeraldText
 }
 
 fun formatSourceZh(source: String): String = when (source.lowercase(Locale.ROOT)) {
@@ -269,7 +308,7 @@ fun formatSourceZh(source: String): String = when (source.lowercase(Locale.ROOT)
 
 fun sourceBadgeColors(source: String): Pair<Color, Color> = when (source.lowercase(Locale.ROOT)) {
     SessionSource.DESKTOP -> AgyIndigoBg to AgyIndigo
-    SessionSource.BRIDGE -> AgyPrimarySoft to AgyPrimary
+    SessionSource.BRIDGE -> AgyPrimarySoft to AgyPrimaryDark
     else -> AgyPillBg to AgyTextSecondary
 }
 
@@ -281,7 +320,8 @@ fun connectionStateZh(state: WsConnectionState): String = when (state) {
 }
 
 fun quotaStatusColors(statusLabel: String, pct: Int): Pair<Color, Color> = when {
-    statusLabel.contains("充裕") || pct >= 50 -> AgyEmeraldBg to AgyEmerald
-    statusLabel.contains("偏低") || statusLabel.contains("紧张") || pct >= 20 -> AgyAmberBg to AgyAmber
-    else -> AgyRoseBg to AgyRose
+    statusLabel.contains("充裕") || pct >= 50 -> AgyEmeraldBg to AgyEmeraldText
+    statusLabel.contains("偏低") || statusLabel.contains("紧张") || statusLabel.contains("偏紧") || pct >= 20 ->
+        AgyAmberBg to AgyAmberText
+    else -> AgyRoseBg to AgyRoseText
 }

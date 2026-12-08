@@ -6,33 +6,36 @@ import androidx.compose.ui.graphics.Color
 val AgyCanvas = Color(0xFFF3F6FB)
 val AgyTopWash = Color(0xFFE3ECFC)
 val AgyCardBg = Color(0xFFFFFFFF)
-val AgyInnerCardBg = Color(0xFFF7F9FC)
-val AgyPillBg = Color(0xFFF1F4FA)
+val AgyInnerCardBg = Color(0xFFF6F8FC)
+val AgyPillBg = Color(0xFFEEF2F8)
 val AgyBorder = Color(0xFFE6ECF5)
-val AgyBorderStrong = Color(0xFFD9E2F1)
-val AgyShadowTint = Color(0x181E3A8A)
+val AgyBorderStrong = Color(0xFFD5DFEE)
+val AgyShadowTint = Color(0x161E3A8A)
 
 val AgyPrimary = Color(0xFF4C7BF4)
-val AgyPrimaryDark = Color(0xFF3663DF)
+val AgyPrimaryDark = Color(0xFF2F5CE0)
 val AgyPrimarySoft = Color(0xFFEBF2FF)
 val AgyPrimaryDisabled = Color(0xFFC7D7FA)
 val AgyProgressTrack = Color(0xFFDCE6F7)
 
 val AgyEmerald = Color(0xFF1CA65C)
+val AgyEmeraldText = Color(0xFF127A42)
 val AgyEmeraldBg = Color(0xFFE7F7EE)
 
 val AgyAmber = Color(0xFFD97706)
+val AgyAmberText = Color(0xFFA15207)
 val AgyAmberBg = Color(0xFFFEF3C7)
 
 val AgyRose = Color(0xFFDC2626)
+val AgyRoseText = Color(0xFFB91C1C)
 val AgyRoseBg = Color(0xFFFEE2E2)
 
 val AgyIndigo = Color(0xFF4F46E5)
 val AgyIndigoBg = Color(0xFFEEF2FF)
 
 val AgyTextPrimary = Color(0xFF111827)
-val AgyTextSecondary = Color(0xFF6B7280)
-val AgyTextTertiary = Color(0xFF9CA3AF)
+val AgyTextSecondary = Color(0xFF525D70)
+val AgyTextTertiary = Color(0xFF647084)
 
 // 26-week activity heatmap 5-level blue palette
 val HeatmapLevel0 = Color(0xFFEDF1F7)

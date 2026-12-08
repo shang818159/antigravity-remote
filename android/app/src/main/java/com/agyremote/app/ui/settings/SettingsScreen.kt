@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -81,17 +80,21 @@ import com.agyremote.app.ui.components.AgyStatusPill
 import com.agyremote.app.ui.components.connectionStateZh
 import com.agyremote.app.ui.theme.AgyAmber
 import com.agyremote.app.ui.theme.AgyAmberBg
+import com.agyremote.app.ui.theme.AgyAmberText
 import com.agyremote.app.ui.theme.AgyBorder
 import com.agyremote.app.ui.theme.AgyCardBg
 import com.agyremote.app.ui.theme.AgyEmerald
 import com.agyremote.app.ui.theme.AgyEmeraldBg
+import com.agyremote.app.ui.theme.AgyEmeraldText
 import com.agyremote.app.ui.theme.AgyInnerCardBg
 import com.agyremote.app.ui.theme.AgyPillBg
 import com.agyremote.app.ui.theme.AgyPrimary
+import com.agyremote.app.ui.theme.AgyPrimaryDark
 import com.agyremote.app.ui.theme.AgyPrimarySoft
 import com.agyremote.app.ui.theme.AgyProgressTrack
 import com.agyremote.app.ui.theme.AgyRose
 import com.agyremote.app.ui.theme.AgyRoseBg
+import com.agyremote.app.ui.theme.AgyRoseText
 import com.agyremote.app.ui.theme.AgyTextPrimary
 import com.agyremote.app.ui.theme.AgyTextSecondary
 import com.agyremote.app.ui.theme.AgyTextTertiary
@@ -125,10 +128,10 @@ fun SettingsScreen(
         }
     }
 
-    val (connBg, connFg) = when (state.connectionState) {
-        WsConnectionState.Connected -> AgyEmeraldBg to AgyEmerald
-        WsConnectionState.Connecting, is WsConnectionState.Reconnecting -> AgyAmberBg to AgyAmber
-        WsConnectionState.Disconnected -> AgyPillBg to AgyTextSecondary
+    val (connBg, connFg, connDot) = when (state.connectionState) {
+        WsConnectionState.Connected -> Triple(AgyEmeraldBg, AgyEmeraldText, AgyEmerald)
+        WsConnectionState.Connecting, is WsConnectionState.Reconnecting -> Triple(AgyAmberBg, AgyAmberText, AgyAmber)
+        WsConnectionState.Disconnected -> Triple(AgyPillBg, AgyTextSecondary, AgyTextSecondary)
     }
 
     LazyColumn(
@@ -139,7 +142,7 @@ fun SettingsScreen(
             start = 16.dp,
             end = 16.dp,
             top = 10.dp,
-            bottom = 128.dp
+            bottom = 136.dp
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -157,15 +160,30 @@ fun SettingsScreen(
                     fontWeight = FontWeight.Bold,
                     color = AgyTextPrimary
                 )
-                AgyStatusPill(
-                    text = connectionStateZh(state.connectionState),
-                    containerColor = connBg,
-                    contentColor = connFg,
-                    dotColor = connFg,
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .clickable { viewModel.reconnect() }
-                )
+                Surface(
+                    onClick = { viewModel.reconnect() },
+                    shape = CircleShape,
+                    color = connBg
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .background(connDot, CircleShape)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = connectionStateZh(state.connectionState),
+                            color = connFg,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
+                    }
+                }
             }
         }
 
@@ -178,8 +196,8 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "已复制 TLS 证书 SHA-256 指纹到剪贴板",
-                        color = AgyEmerald,
+                        text = "已复制 TLS 证书 SHA-256 指纹",
+                        color = AgyEmeraldText,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
@@ -190,13 +208,13 @@ fun SettingsScreen(
 
         // Host Connection Info Card
         item(key = "host_card") {
-            AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
+            AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
-                                .background(AgyPrimarySoft, RoundedCornerShape(11.dp)),
+                                .background(AgyPrimarySoft, RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -215,7 +233,7 @@ fun SettingsScreen(
                                 color = AgyTextPrimary
                             )
                             Text(
-                                text = "已配对的桌面端 Bridge",
+                                text = "桌面端 Bridge",
                                 fontSize = 12.sp,
                                 color = AgyTextSecondary
                             )
@@ -252,23 +270,21 @@ fun SettingsScreen(
                         if (!cert.isNullOrBlank()) {
                             Spacer(modifier = Modifier.width(8.dp))
                             Surface(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .clickable {
-                                        clipboard.setText(AnnotatedString(cert))
-                                        copiedNotice = true
-                                    },
+                                onClick = {
+                                    clipboard.setText(AnnotatedString(cert))
+                                    copiedNotice = true
+                                },
                                 shape = CircleShape,
                                 color = AgyPrimarySoft
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.ContentCopy,
                                         contentDescription = "复制指纹",
-                                        tint = AgyPrimary,
+                                        tint = AgyPrimaryDark,
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -276,7 +292,7 @@ fun SettingsScreen(
                                         text = "复制",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = AgyPrimary
+                                        color = AgyPrimaryDark
                                     )
                                 }
                             }
@@ -286,71 +302,25 @@ fun SettingsScreen(
             }
         }
 
-        // Default Model Preference Card
-        item(key = "model_pref_card") {
-            AgyCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { showModelSheet = true },
-                cornerRadius = 22.dp
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
+        // Grouped Preferences Card (Default Model + Reading Font Size)
+        item(key = "preferences_card") {
+            AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
                         modifier = Modifier
-                            .size(38.dp)
-                            .background(AgyPrimarySoft, RoundedCornerShape(11.dp)),
-                        contentAlignment = Alignment.Center
+                            .fillMaxWidth()
+                            .clickable { showModelSheet = true }
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.AutoAwesome,
-                            contentDescription = null,
-                            tint = AgyPrimary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "默认模型偏好",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AgyTextPrimary
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = state.selectedModelDisplay,
-                            fontSize = 13.sp,
-                            color = AgyPrimary,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = null,
-                        tint = AgyTextTertiary
-                    )
-                }
-            }
-        }
-
-        // Reading Font Size Card
-        item(key = "reader_font_card") {
-            AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
-                                .background(AgyPrimarySoft, RoundedCornerShape(11.dp)),
+                                .background(AgyPrimarySoft, RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.FormatSize,
+                                imageVector = Icons.Rounded.AutoAwesome,
                                 contentDescription = null,
                                 tint = AgyPrimary,
                                 modifier = Modifier.size(20.dp)
@@ -359,81 +329,116 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "对话阅读字号",
+                                text = "默认模型偏好",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = AgyTextPrimary
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "调整长回复 Markdown 正文、代码与表格字号",
+                                text = state.selectedModelDisplay,
+                                fontSize = 13.sp,
+                                color = AgyPrimaryDark,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = null,
+                            tint = AgyTextTertiary
+                        )
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = AgyBorder
+                    )
+
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .background(AgyPrimarySoft, RoundedCornerShape(10.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.FormatSize,
+                                    contentDescription = null,
+                                    tint = AgyPrimary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = "对话阅读字号",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = AgyTextPrimary,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = "${state.readerFontScale.labelZh} · ${state.readerFontScale.percentLabel}",
                                 fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = AgyTextSecondary
                             )
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(AgyInnerCardBg)
-                            .border(1.dp, AgyBorder, RoundedCornerShape(14.dp))
-                            .padding(4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        ReaderFontScale.entries.forEach { option ->
-                            val selected = option == state.readerFontScale
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable { viewModel.selectReaderFontScale(option) },
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (selected) AgyPrimary else Color.Transparent
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(vertical = 8.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(AgyInnerCardBg)
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            ReaderFontScale.entries.forEach { option ->
+                                val selected = option == state.readerFontScale
+                                Surface(
+                                    onClick = { viewModel.selectReaderFontScale(option) },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = if (selected) AgyPrimary else Color.Transparent
                                 ) {
-                                    Text(
-                                        text = option.labelZh,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = if (selected) Color.White else AgyTextPrimary
-                                    )
-                                    Text(
-                                        text = option.percentLabel,
-                                        fontSize = 10.sp,
-                                        color = if (selected) Color.White.copy(alpha = 0.85f) else AgyTextTertiary
-                                    )
+                                    Box(
+                                        modifier = Modifier.padding(vertical = 10.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = option.labelZh,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (selected) Color.White else AgyTextPrimary
+                                        )
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = AgyInnerCardBg,
-                        border = BorderStroke(1.dp, AgyBorder),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = "预览：Antigravity 技术长文将以 ${state.readerFontScale.labelZh}（${state.readerFontScale.percentLabel}）字号排版。",
-                            fontSize = (15f * state.readerFontScale.scale).sp,
-                            lineHeight = (15f * 1.55f * state.readerFontScale.scale).sp,
-                            color = AgyTextPrimary,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(AgyInnerCardBg, RoundedCornerShape(10.dp))
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                        ) {
+                            Text(
+                                text = "预览：Antigravity 长文回复将以${state.readerFontScale.labelZh}字号排版。",
+                                fontSize = (15f * state.readerFontScale.scale).sp,
+                                lineHeight = (15f * 1.5f * state.readerFontScale.scale).sp,
+                                color = AgyTextPrimary
+                            )
+                        }
                     }
                 }
             }
         }
 
-        // App Update Card (GitHub Releases Cloud OTA)
+        // App Update & Transport Security Card (GitHub Releases Cloud OTA)
         item(key = "app_update_card") {
             AppUpdateCard(
                 otaState = state.otaState,
@@ -448,75 +453,15 @@ fun SettingsScreen(
             )
         }
 
-        // Security & About Card
-        item(key = "about_card") {
-            AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Outlined.VerifiedUser,
-                            contentDescription = null,
-                            tint = AgyEmerald,
-                            modifier = Modifier.size(19.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            Text(
-                                text = "端到端安全传输",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = AgyTextPrimary
-                            )
-                            Text(
-                                text = "强制 HTTPS/WSS 与叶子证书 SHA-256 固定，凭证使用硬件加密存储",
-                                fontSize = 12.sp,
-                                color = AgyTextSecondary
-                            )
-                        }
-                    }
-
-                    HorizontalDivider(color = AgyBorder)
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = null,
-                            tint = AgyTextSecondary,
-                            modifier = Modifier.size(19.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "应用版本",
-                            fontSize = 14.sp,
-                            color = AgyTextPrimary,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            text = "v${state.appVersion}",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = AgyTextSecondary
-                        )
-                    }
-                }
-            }
-        }
-
         // Unpair Action
         item(key = "unpair_button") {
             OutlinedButton(
                 onClick = { showUnpairDialog = true },
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(16.dp),
                 border = BorderStroke(1.dp, AgyRose.copy(alpha = 0.4f)),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = AgyCardBg,
-                    contentColor = AgyRose
+                    contentColor = AgyRoseText
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -589,7 +534,7 @@ fun SettingsScreen(
                             )
                             Text(
                                 text = model.id,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 color = AgyTextSecondary
                             )
                         }
@@ -684,15 +629,15 @@ private fun AppUpdateCard(
     val phase = otaState.phase
     val isBusy = phase is OtaPhase.Checking || phase is OtaPhase.Downloading || phase is OtaPhase.Verifying
 
-    val (statusText, statusBg, statusFg) = when (phase) {
-        OtaPhase.Idle -> Triple("当前版本 v${otaState.currentVersion}", AgyPillBg, AgyTextSecondary)
-        OtaPhase.Checking -> Triple("正在检查更新...", AgyPrimarySoft, AgyPrimary)
-        is OtaPhase.UpToDate -> Triple("已是最新版本", AgyEmeraldBg, AgyEmerald)
-        is OtaPhase.Available -> Triple("发现新版本 v${phase.release.version}", AgyPrimarySoft, AgyPrimary)
-        is OtaPhase.Downloading -> Triple("正在下载 v${phase.release.version}", AgyPrimarySoft, AgyPrimary)
-        is OtaPhase.Verifying -> Triple("正在校验安装包...", AgyAmberBg, AgyAmber)
-        is OtaPhase.ReadyToInstall -> Triple("v${phase.release.version} 已就绪", AgyEmeraldBg, AgyEmerald)
-        is OtaPhase.Error -> Triple("更新检查异常", AgyRoseBg, AgyRose)
+    val statusInfo: Triple<String, Color, Color>? = when (phase) {
+        OtaPhase.Idle -> null
+        OtaPhase.Checking -> Triple("正在检查更新...", AgyPrimarySoft, AgyPrimaryDark)
+        is OtaPhase.UpToDate -> Triple("已是最新版本", AgyEmeraldBg, AgyEmeraldText)
+        is OtaPhase.Available -> Triple("发现新版本 v${phase.release.version}", AgyPrimarySoft, AgyPrimaryDark)
+        is OtaPhase.Downloading -> Triple("正在下载 v${phase.release.version}", AgyPrimarySoft, AgyPrimaryDark)
+        is OtaPhase.Verifying -> Triple("正在校验安装包...", AgyAmberBg, AgyAmberText)
+        is OtaPhase.ReadyToInstall -> Triple("v${phase.release.version} 已就绪", AgyEmeraldBg, AgyEmeraldText)
+        is OtaPhase.Error -> Triple("更新检查异常", AgyRoseBg, AgyRoseText)
     }
 
     val activeRelease: ReleaseInfo? = when (phase) {
@@ -704,7 +649,7 @@ private fun AppUpdateCard(
         else -> null
     }
 
-    AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
+    AgyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -713,7 +658,7 @@ private fun AppUpdateCard(
                 Box(
                     modifier = Modifier
                         .size(38.dp)
-                        .background(AgyPrimarySoft, RoundedCornerShape(11.dp)),
+                        .background(AgyPrimarySoft, RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -732,7 +677,7 @@ private fun AppUpdateCard(
                         color = AgyTextPrimary
                     )
                     Text(
-                        text = "当前版本 v${otaState.currentVersion}",
+                        text = "当前 v${otaState.currentVersion}",
                         fontSize = 12.sp,
                         color = AgyTextSecondary
                     )
@@ -745,7 +690,7 @@ private fun AppUpdateCard(
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = AgyCardBg,
-                        contentColor = AgyPrimary
+                        contentColor = AgyPrimaryDark
                     )
                 ) {
                     if (phase is OtaPhase.Checking) {
@@ -770,37 +715,39 @@ private fun AppUpdateCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                AgyStatusPill(
-                    text = statusText,
-                    containerColor = statusBg,
-                    contentColor = statusFg,
-                    dotColor = statusFg
-                )
-                if (activeRelease != null && activeRelease.apkSizeBytes > 0L) {
-                    Text(
-                        text = UpdateManager.formatBytesMb(activeRelease.apkSizeBytes),
-                        fontSize = 12.sp,
-                        color = AgyTextTertiary
+            if (statusInfo != null) {
+                val (statusText, statusBg, statusFg) = statusInfo
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    AgyStatusPill(
+                        text = statusText,
+                        containerColor = statusBg,
+                        contentColor = statusFg,
+                        dotColor = statusFg
                     )
+                    if (activeRelease != null && activeRelease.apkSizeBytes > 0L) {
+                        Text(
+                            text = UpdateManager.formatBytesMb(activeRelease.apkSizeBytes),
+                            fontSize = 12.sp,
+                            color = AgyTextSecondary
+                        )
+                    }
                 }
             }
 
             if (activeRelease != null && activeRelease.releaseNotes.isNotBlank()) {
                 Spacer(modifier = Modifier.height(10.dp))
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = AgyInnerCardBg,
-                    border = BorderStroke(1.dp, AgyBorder),
-                    modifier = Modifier.fillMaxWidth()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(AgyInnerCardBg, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
                 ) {
-                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Column {
                         Text(
                             text = "更新说明",
                             fontSize = 12.sp,
@@ -981,6 +928,26 @@ private fun AppUpdateCard(
                 }
 
                 else -> Unit
+            }
+
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 12.dp),
+                color = AgyBorder
+            )
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Outlined.VerifiedUser,
+                    contentDescription = null,
+                    tint = AgyEmerald,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "端到端安全 · HTTPS/WSS 证书固定与硬件加密存储",
+                    fontSize = 12.sp,
+                    color = AgyTextSecondary
+                )
             }
         }
     }
