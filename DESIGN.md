@@ -75,3 +75,10 @@
 - **Deletion test:** Remove filler subtitles that restate the heading (e.g., redundant KPI explanations, duplicate version rows in Settings, `"完成"` badge on already-completed collapsed thought blocks).
 - **No badge soup:** Maximum one status pill per session card; express source (`桌面端 · 双向` / `CLI`) and timestamp cleanly on the metadata line instead of stacking 3–4 pills.
 - **Flat grouping:** Group related settings inside one card separated by `1dp` `#E6ECF5` hairline dividers instead of scattering single-row cards.
+
+## 6. Chat Screen (Claude + Cursor Hybrid)
+
+- **Editorial `#FFFFFF` reading canvas:** Assistant replies render directly on `#FFFFFF` (`18.dp` horizontal padding) with zero outer card chrome and zero repeated sender header bars; post-reply actions sit quietly below completed prose (`复制` ghost control).
+- **Restrained user bubbles:** Right-aligned `#EEF2F8` (`AgyPillBg`) + `1dp` `#E6ECF5` border bubbles with `#111827` primary ink, reserving brand cobalt for active controls, links, and status dots.
+- **Cursor-style grouped execution timeline:** Consecutive `thought` and `tool_call` steps collapse by default into a single `12.dp` `#F6F8FC` execution capsule with concise summaries and extracted basename/command hints; expanding reveals a `1.5dp` `#D5DFEE` vertical guide rail and compact step rows.
+- **Unified composer & docked approval:** Input sits inside a unified `22.dp` `#F6F8FC` frame (`WindowInsets.navigationBars.union(WindowInsets.ime)`) with bottom mode/model metadata and a `36.dp` circle action button (`48.dp` touch target); pending V1 tool approvals dock as a `16.dp` white card directly above the composer.

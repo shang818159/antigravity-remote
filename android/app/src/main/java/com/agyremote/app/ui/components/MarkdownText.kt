@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,8 +58,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agyremote.app.ui.theme.AgyBorder
-import com.agyremote.app.ui.theme.AgyCanvas
+import com.agyremote.app.ui.theme.AgyBorderStrong
 import com.agyremote.app.ui.theme.AgyCardBg
+import com.agyremote.app.ui.theme.AgyInnerCardBg
 import com.agyremote.app.ui.theme.AgyPrimary
 import com.agyremote.app.ui.theme.AgyTextSecondary
 import kotlinx.coroutines.delay
@@ -867,14 +869,13 @@ object MarkdownParser {
 // Native Jetpack Compose Markdown Renderer
 // ---------------------------------------------------------------------------
 
-private val ReaderSlate = Color(0xFF0F172A)
-private val ReaderQuoteText = Color(0xFF334155)
-private val InlineCodeBg = Color(0xFFEEF2F8)
-private val InlineCodeFg = Color(0xFF2850B8)
-private val BlockquoteBg = Color(0xFFF6F8FC)
-private val CodeSurfaceBg = Color(0xFF161B26)
-private val CodeHeaderBg = Color(0xFF1E2534)
-private val CodeSurfaceBorder = Color(0xFF263042)
+private val ReaderSlate = Color(0xFF111827)
+private val ReaderQuoteText = Color(0xFF475569)
+private val InlineCodeBg = Color(0xFFF1F5F9)
+private val InlineCodeFg = Color(0xFF1E3A8A)
+private val CodeSurfaceBg = Color(0xFF141923)
+private val CodeHeaderBg = Color(0xFF1C2331)
+private val CodeSurfaceBorder = Color(0xFF242D3F)
 private val CodeTextPrimary = Color(0xFFE6EDF3)
 private val CodeTextMuted = Color(0xFF94A3B8)
 private val CodeCopiedGreen = Color(0xFF34D399)
@@ -931,7 +932,7 @@ fun MarkdownText(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         blocks.forEachIndexed { index, block ->
             val isLastBlock = index == blocks.lastIndex
@@ -956,16 +957,16 @@ private fun RenderMarkdownBlock(
     onCopyCode: (String) -> Unit,
     onLinkClick: (label: String, url: String) -> Unit
 ) {
-    val bodySizeSp = 15f * fontScale
-    val bodyLineHeightSp = bodySizeSp * 1.55f
+    val bodySizeSp = 15.5f * fontScale
+    val bodyLineHeightSp = bodySizeSp * 1.60f
 
     when (block) {
         is MarkdownBlock.Heading -> {
             val (sizeSp, topPad, bottomPad, weight) = when (block.level) {
-                1 -> HeadingSpec(20f * fontScale, 6.dp, 2.dp, FontWeight.Bold)
-                2 -> HeadingSpec(18f * fontScale, 5.dp, 2.dp, FontWeight.Bold)
-                3 -> HeadingSpec(16.5f * fontScale, 4.dp, 1.dp, FontWeight.Bold)
-                else -> HeadingSpec(15.2f * fontScale, 3.dp, 1.dp, FontWeight.SemiBold)
+                1 -> HeadingSpec(20f * fontScale, 8.dp, 2.dp, FontWeight.Bold)
+                2 -> HeadingSpec(17.5f * fontScale, 6.dp, 2.dp, FontWeight.Bold)
+                3 -> HeadingSpec(16f * fontScale, 4.dp, 1.dp, FontWeight.SemiBold)
+                else -> HeadingSpec(15f * fontScale, 3.dp, 1.dp, FontWeight.SemiBold)
             }
             val annotated = buildInlineAnnotatedString(
                 inlines = block.inlines,
@@ -973,22 +974,17 @@ private fun RenderMarkdownBlock(
                 appendCursor = showStreamingCursor,
                 onLinkClick = onLinkClick
             )
-            Column(modifier = Modifier.padding(top = topPad, bottom = bottomPad)) {
-                Text(
-                    text = annotated,
-                    style = TextStyle(
-                        fontSize = sizeSp.sp,
-                        lineHeight = (sizeSp * 1.38f).sp,
-                        fontWeight = weight,
-                        color = ReaderSlate,
-                        letterSpacing = (-0.15).sp
-                    )
-                )
-                if (block.level == 1) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    HorizontalDivider(thickness = 1.dp, color = AgyBorder)
-                }
-            }
+            Text(
+                text = annotated,
+                style = TextStyle(
+                    fontSize = sizeSp.sp,
+                    lineHeight = (sizeSp * 1.38f).sp,
+                    fontWeight = weight,
+                    color = ReaderSlate,
+                    letterSpacing = (-0.2).sp
+                ),
+                modifier = Modifier.padding(top = topPad, bottom = bottomPad)
+            )
         }
 
         is MarkdownBlock.Paragraph -> {
@@ -1070,39 +1066,34 @@ private fun RenderMarkdownBlock(
         }
 
         is MarkdownBlock.BlockQuote -> {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = BlockquoteBg,
-                border = BorderStroke(1.dp, AgyBorder),
-                modifier = Modifier.fillMaxWidth()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min)
+                    .padding(vertical = 2.dp)
             ) {
-                Row(
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min)
+                        .width(3.dp)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(AgyBorderStrong)
+                )
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 12.dp, top = 2.dp, bottom = 2.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .width(3.5.dp)
-                            .fillMaxHeight()
-                            .background(AgyPrimary)
-                    )
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        block.blocks.forEachIndexed { idx, inner ->
-                            RenderMarkdownBlock(
-                                block = inner,
-                                fontScale = fontScale,
-                                baseTextColor = ReaderQuoteText,
-                                showStreamingCursor = showStreamingCursor && idx == block.blocks.lastIndex,
-                                onCopyCode = onCopyCode,
-                                onLinkClick = onLinkClick
-                            )
-                        }
+                    block.blocks.forEachIndexed { idx, inner ->
+                        RenderMarkdownBlock(
+                            block = inner,
+                            fontScale = fontScale,
+                            baseTextColor = ReaderQuoteText,
+                            showStreamingCursor = showStreamingCursor && idx == block.blocks.lastIndex,
+                            onCopyCode = onCopyCode,
+                            onLinkClick = onLinkClick
+                        )
                     }
                 }
             }
@@ -1165,13 +1156,13 @@ private fun FencedCodeBlockView(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Code block top bar: language tag + one-tap copy button
+            // Code block top bar: language tag + quiet ghost copy button
             DisableSelection {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(CodeHeaderBg)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(start = 12.dp, end = 6.dp, top = 3.dp, bottom = 3.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -1198,17 +1189,18 @@ private fun FencedCodeBlockView(
                             onCopy()
                             copied = true
                         },
-                        shape = CircleShape,
-                        color = Color(0xFF283247)
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color.Transparent,
+                        modifier = Modifier.defaultMinSize(minHeight = 36.dp)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
                                 imageVector = if (copied) Icons.Rounded.Check else Icons.Outlined.ContentCopy,
                                 contentDescription = "复制代码",
-                                tint = if (copied) CodeCopiedGreen else CodeTextPrimary,
+                                tint = if (copied) CodeCopiedGreen else CodeTextMuted,
                                 modifier = Modifier.size(13.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
@@ -1216,7 +1208,7 @@ private fun FencedCodeBlockView(
                                 text = if (copied) "已复制" else "复制",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = if (copied) CodeCopiedGreen else CodeTextPrimary
+                                color = if (copied) CodeCopiedGreen else CodeTextMuted
                             )
                         }
                     }
@@ -1286,7 +1278,7 @@ private fun MarkdownTableView(
                 Row(
                     modifier = Modifier
                         .width(totalTableWidth)
-                        .background(AgyCanvas)
+                        .background(AgyInnerCardBg)
                         .height(IntrinsicSize.Min)
                 ) {
                     table.headers.forEachIndexed { colIdx, cellInlines ->
@@ -1301,7 +1293,7 @@ private fun MarkdownTableView(
                             modifier = Modifier
                                 .width(colWidths[colIdx])
                                 .fillMaxHeight()
-                                .padding(horizontal = 11.dp, vertical = 9.dp),
+                                .padding(horizontal = 12.dp, vertical = 9.dp),
                             contentAlignment = alignmentToBoxAlignment(align)
                         ) {
                             Text(
@@ -1320,7 +1312,7 @@ private fun MarkdownTableView(
                                 modifier = Modifier
                                     .width(1.dp)
                                     .fillMaxHeight()
-                                    .background(AgyBorder)
+                                    .background(AgyBorder.copy(alpha = 0.65f))
                             )
                         }
                     }
@@ -1353,7 +1345,7 @@ private fun MarkdownTableView(
                                 modifier = Modifier
                                     .width(colWidths[colIdx])
                                     .fillMaxHeight()
-                                    .padding(horizontal = 11.dp, vertical = 8.dp),
+                                    .padding(horizontal = 12.dp, vertical = 9.dp),
                                 contentAlignment = alignmentToBoxAlignment(align)
                             ) {
                                 Text(
@@ -1371,7 +1363,7 @@ private fun MarkdownTableView(
                                     modifier = Modifier
                                         .width(1.dp)
                                         .fillMaxHeight()
-                                        .background(AgyBorder)
+                                        .background(AgyBorder.copy(alpha = 0.65f))
                                 )
                             }
                         }
